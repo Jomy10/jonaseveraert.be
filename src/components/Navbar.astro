@@ -1,0 +1,114 @@
+---
+export interface Props {
+    menu_items: {
+        name: string,
+        link: string
+    }[],
+    allow_hide?: boolean
+};
+
+const menu_items = Astro.props.menu_items;
+const allow_hide = Astro.props.allow_hide ?? true;
+---
+
+{allow_hide && (
+    <style>
+    .nav-bar {
+        overflow: hidden;
+        max-height: 100px;
+        transition: max-height 200ms ease;
+    }
+
+    .nav-bar > * {
+        transition:
+            transform 200ms ease,
+            opacity 200ms ease,
+            max-height 200ms ease;
+    }
+
+    .nav-bar.hidden {
+        max-height: 0;
+    }
+
+    .nav-bar.hidden > * {
+        transform: translateY(-100%);
+        opacity: 0;
+        pointer-events: none;
+        max-height: 0px;
+    }
+        /*.nav-bar * {
+            transition:
+                transform   200ms ease,
+                max-height  200ms ease,
+                opacity     200ms ease;
+        }
+
+        .nav-bar.hidden * {
+            transform: translateY(-150%) !important;
+            pointer-events: none;
+            opacity: 0;
+            max-height: 0;
+        }*/
+    </style>
+)}
+
+{ allow_hide && (
+    <script>
+        const navbars = document.querySelectorAll(".nav-bar")!;
+        let lastScrollY = -1;
+
+        document.addEventListener("scroll", (event) => {
+            const currentScrollY = (event.target as HTMLElement).scrollTop;
+
+            if (currentScrollY < 0 || currentScrollY < lastScrollY || lastScrollY < 0) {
+                navbars.forEach(navbar => {
+                    navbar.classList.remove("hidden")
+                });
+            } else if (currentScrollY > lastScrollY) {
+                navbars.forEach(navbar => navbar.classList.add("hidden"));
+            }
+
+            console.log(navbars);
+
+            lastScrollY = currentScrollY;
+        }, { capture: true, passive: true });
+    </script>
+)}
+
+<!-- Mobile nav -->
+<div id="nav-bar" class="nav-bar">
+    <kor-app-bar
+        class="mobile-nav-bar"
+        id="mobile-nav-bar"
+        slot="top"
+        mobile
+        label="Jonas Everaert"
+    >
+        <kor-icon icon="menu" slot="right" onclick="document.querySelector('#mobile-nav-more').visible = true"></kor-icon>
+    </kor-app-bar>
+    <div class="mobile-nav">
+        <kor-drawer id="mobile-nav-more" label="Menu" position="right" flex-direction="column" class="clickable">
+            {
+                menu_items.map((item) => {
+                    return (<kor-menu-item label={item.name} toggle="false" onclick={`window.open('${item.link}', '_self')`}></kor-menu-item>);
+                })
+            }
+        </kor-drawer>
+    </div>
+</div>
+
+<!-- Desktop nav -->
+<div class="desktop-nav nav-bar" id="nav-bar">
+    <kor-app-bar
+        id="desktop-nav-bar"
+        label="Jonas Everaert"
+    >
+        {
+            menu_items.map((item) => {
+                return (<kor-menu-item label={item.name} toggle="false" onclick={`window.open('${item.link}', '_self')`}></kor-menu-item>);
+            }).reduce((acc, item) => [...acc, item, <kor-divider spacing="m" orientation="vertical"></kor-divider>], [])
+        }
+        <kor-icon button icon="language" slot="functions" size="m" class="language-toggle"></kor-icon>
+        <kor-icon button icon="brightness_medium" slot="functions" size="m" class="theme-toggle"></kor-icon>
+    </kor-app-bar>
+</div>
