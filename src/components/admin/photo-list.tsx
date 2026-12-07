@@ -71,6 +71,7 @@ export function PhotoList() {
         setError("");
         const res = await fetch(`/admin/api/delete-image/${image.Id}`, {
             method: "DELETE",
+            headers: { "Content-Type": "application/json" }
         });
 
         if (!res.ok) {
