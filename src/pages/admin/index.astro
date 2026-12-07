@@ -1,6 +1,6 @@
 ---
 import Base from "@layouts/Base.astro";
-import { PhotoList } from "@components/admin/photo-list";
+import { PhotoList } from "@components/admin/photo-list.tsx";
 
 export const prerender = false;
 ---
@@ -40,7 +40,7 @@ export const prerender = false;
     </section>
 
     <script>
-      import { imagesChangedEvent } from "@lib/components/admin/photo-list";
+      import { imagesChangedEvent } from "@components/admin/photo-list.tsx";
 
       const fileInput = document.querySelector<HTMLInputElement>("#file-input")!;
       const submitButton = document.querySelector("#submit-button")!;

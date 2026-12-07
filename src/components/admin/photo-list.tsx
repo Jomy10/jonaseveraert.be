@@ -1,4 +1,4 @@
-import { createSignal, onMount, onCleanup, For, Show } from "solid-js";
+import { createSignal, onSettled, For, Show } from "solid-js";
 import { type ImageSchema } from "@db/schema";
 
 /// Event dispatched by the upload form when the set of
@@ -91,11 +91,11 @@ export function PhotoList() {
 
     const onImagesChanged = () => goToPage(0);
 
-    onMount(() => {
+    onSettled(() => {
         fetchImages(0);
         window.addEventListener(imagesChangedEvent, onImagesChanged);
 
-        onCleanup(() => window.removeEventListener(imagesChangedEvent, onImagesChanged));
+        return () => window.removeEventListener(imagesChangedEvent, onImagesChanged);
     });
 
     return (
@@ -135,7 +135,7 @@ export function PhotoList() {
                             <For each={pageIndices()}>
                                 {(pageIndex) => (
                                     <button
-                                        classList={{ active: pageIndex == page() }}
+                                        class={{ active: pageIndex == page() }}
                                         onClick={() => goToPage(pageIndex)}
                                     >
                                         {pageIndex + 1}

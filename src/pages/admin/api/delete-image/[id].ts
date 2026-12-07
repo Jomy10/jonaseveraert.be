@@ -35,9 +35,11 @@ async function handleRequest(params: Record<string, string | undefined>): Promis
     const galleryFilePath = `${imgFolder}/gallery/${fileName}`;
 
     if (import.meta.env.PROD) {
+        console.log(`Deleting ${filePath}`);
         const file = Bun.file(filePath);
         await file.delete();
 
+        console.log(`Deleting ${galleryFilePath}`);
         const galleryFile = Bun.file(galleryFilePath);
         await galleryFile.delete();
     } else {
